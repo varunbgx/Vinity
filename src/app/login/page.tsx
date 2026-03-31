@@ -101,7 +101,7 @@ export default function LoginPage() {
                   type="email" 
                   required 
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => setEmail(e.target.value.toLowerCase())}
                   placeholder="name@vinity.intel"
                   className="w-full bg-white/[0.03] border border-white/10 p-4 font-mono text-sm tracking-widest focus:border-blue-500 outline-none transition-all text-center uppercase" 
                 />
@@ -114,7 +114,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full py-4 bg-blue-500 text-white font-bold uppercase text-[10px] tracking-[.4em] transition-all disabled:opacity-50"
               >
-                {loading ? "Inquiry active..." : "Initialize Link"}
+                {loading ? "Inquiry active..." : "Initialize link"}
               </motion.button>
             </motion.form>
           ) : (
