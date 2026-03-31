@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💠 VINITY V3 | Luxury Asset Registry
+### *Cinema-Grade Digital Evidence & Tracking Engine*
 
-## Getting Started
+Vinity is a high-fidelity, interactive platform designed for the luxury asset market. It serves as a digital "Lost & Found" vault for architecture, jewelry, and high-value electronics, featuring a state-of-the-art interactive branding signature.
 
-First, run the development server:
+## 🎞️ Advanced Branding Metrics
+- **Digital Glitch Engine**: A cinematic CSS keyframe system inspired by high-end Tesla UI concepts (featuring multi-layer path flickering and erratic interference).
+- **Cinematic Typography**: Utilizes `Monsieur La Doulaise` with interactive mouse-parallax depth tracking and height-aware font responsiveness.
+- **Intelligence Search protocol**: Re-engineered asset query engine with debounced scanning and real-time feed updates.
+- **Unified Tracking Feed**: Real-time asset monitoring and intelligence registry.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🛠️ Technology Stack
+- **Framework**: Next.js (App Router)
+- **Database**: Supabase (PostgreSQL)
+- **Animation**: Framer Motion + Pure CSS Glitch
+- **Styling**: Tailwind CSS (Glassmorphism & Cinema Dark Palette)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Developed for the Vinity Architectural Registry © 2026
