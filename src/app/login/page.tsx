@@ -102,8 +102,8 @@ export default function LoginPage() {
                   required 
                   value={email}
                   onChange={(e) => setEmail(e.target.value.toLowerCase())}
-                  placeholder="name@vinity.intel"
-                  className="w-full bg-white/[0.03] border border-white/10 p-4 font-mono text-sm tracking-widest focus:border-blue-500 outline-none transition-all text-center uppercase" 
+                  placeholder="Enter your mail ID"
+                  className="w-full bg-white/[0.03] border border-white/10 p-4 font-mono text-sm tracking-widest focus:border-blue-500 outline-none transition-all text-center" 
                 />
               </div>
 
