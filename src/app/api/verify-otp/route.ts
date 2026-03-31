@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
-  const { value, otp } = await req.json();
+  const { value: rawValue, otp } = await req.json();
+  const value = rawValue?.toLowerCase();
 
   if (!value || !otp) {
     return NextResponse.json({ error: "Missing value or otp" }, { status: 400 });

@@ -8,7 +8,8 @@ function generateOTP() {
 }
 
 export async function POST(req: NextRequest) {
-  const { value } = await req.json();
+  const { value: rawValue } = await req.json();
+  const value = rawValue?.toLowerCase();
 
   if (!value) {
     return NextResponse.json({ error: "Missing email address" }, { status: 400 });
