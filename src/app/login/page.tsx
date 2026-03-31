@@ -19,12 +19,22 @@ export default function LoginPage() {
     setLoading(true);
     setErrorStatus(false);
     
-    const { error } = await supabase.auth.signInWithOtp({ email });
-    if (error) {
-       setErrorStatus(true);
-       setTimeout(() => setErrorStatus(false), 500);
-    } else {
-       setStep(2);
+    try {
+      const res = await fetch("/api/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value: email }),
+      });
+      
+      if (res.ok) {
+        setStep(2);
+      } else {
+        setErrorStatus(true);
+        setTimeout(() => setErrorStatus(false), 500);
+      }
+    } catch (err) {
+      setErrorStatus(true);
+      setTimeout(() => setErrorStatus(false), 500);
     }
     setLoading(false);
   };
@@ -34,18 +44,24 @@ export default function LoginPage() {
     setLoading(true);
     setErrorStatus(false);
 
-    const { data: { session }, error } = await supabase.auth.verifyOtp({
-      email,
-      token: otp,
-      type: 'magiclink'
-    });
+    try {
+      const res = await fetch("/api/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value: email, otp }),
+      });
 
-    if (error || !session) {
-       setErrorStatus(true);
-       setTimeout(() => setErrorStatus(false), 500);
-    } else {
-       localStorage.setItem("vinity_user", JSON.stringify(session.user));
-       router.push("/");
+      if (res.ok) {
+        // Create a dummy user session for the UI
+        localStorage.setItem("vinity_user", JSON.stringify({ email, value: email }));
+        router.push("/");
+      } else {
+        setErrorStatus(true);
+        setTimeout(() => setErrorStatus(false), 500);
+      }
+    } catch (err) {
+      setErrorStatus(true);
+      setTimeout(() => setErrorStatus(false), 500);
     }
     setLoading(false);
   };
