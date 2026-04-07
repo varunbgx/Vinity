@@ -24,7 +24,7 @@ export default function DashboardPage() {
     // Check if the current user is the admin (change this to your email if different)
     const adminEmail = "grinexthegamer@gmail.com"; 
     
-    if (userData.value === adminEmail && userData.loggedIn) {
+    if (userData.value === adminEmail) {
       setIsAdmin(true);
     } else {
       setIsAdmin(false);
