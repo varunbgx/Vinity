@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import CalendarPicker from "@/components/CalendarPicker";
 
 export default function ReportPage() {
   const [files, setFiles] = useState<{file: File, url: string}[]>([]);
@@ -151,7 +152,7 @@ export default function ReportPage() {
           </div>
           <div>
             <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Date</label>
-            <input type="date" name="date" required className="w-full bg-transparent border border-white/10 p-4 text-sm focus:border-blue-500 outline-none transition-all" />
+            <CalendarPicker name="date" required />
           </div>
         </div>
 
