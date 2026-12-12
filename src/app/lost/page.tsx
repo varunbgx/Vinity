@@ -8,6 +8,7 @@ import type { VinityItem } from "@/lib/types";
 export default function LostPage() {
   const [items, setItems] = useState<VinityItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "resolved">("all");
 
   useEffect(() => {
     async function fetchItems() {
@@ -33,10 +34,30 @@ export default function LostPage() {
           <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
           <p className="mono-label text-white/50 tracking-[.3em] md:tracking-[.4em] uppercase text-[9px] md:text-[10px]">Archival Node 4-2 (LOST)</p>
         </div>
-        <h1 className="text-2xl md:text-4xl font-semibold tracking-tighter leading-none mb-4 uppercase">
-          Missing Assets
-        </h1>
-        <p className="text-[9px] md:text-[10px] text-white/30 font-mono tracking-widest uppercase">Registry synchronization complete</p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <h1 className="text-2xl md:text-4xl font-semibold tracking-tighter leading-none mb-4 uppercase">
+              Missing Assets
+            </h1>
+            <p className="text-[9px] md:text-[10px] text-white/30 font-mono tracking-widest uppercase">Registry synchronization complete</p>
+          </div>
+          <div className="flex gap-2">
+            {(["all", "open", "resolved"] as const).map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                onClick={() => setStatusFilter(filter)}
+                className={`px-4 py-2 text-[9px] font-mono uppercase tracking-widest border transition-all cursor-pointer ${
+                  statusFilter === filter
+                    ? "border-blue-500 bg-blue-500/15 text-blue-400 font-bold"
+                    : "border-white/10 text-white/40 hover:text-white"
+                }`}
+              >
+                {filter === "all" ? "All" : filter === "open" ? "Active" : "Recovered"}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {loading ? (
@@ -54,7 +75,7 @@ export default function LostPage() {
         </div>
       ) : (
         <>
-          {items.length === 0 ? (
+          {items.filter((i) => statusFilter === "all" || (i.status || "open") === statusFilter).length === 0 ? (
             <div className="text-center py-40 bg-white/[0.01] border border-white/5 glass-panel">
                <h2 className="text-2xl font-bold uppercase tracking-tight mb-4">No Missing Assets Logged</h2>
                <p className="mono-label text-[10px] text-white/20 uppercase tracking-[.3em]">The local archive is currently synchronized and clear.</p>
@@ -62,7 +83,9 @@ export default function LostPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                <AnimatePresence>
-                 {items.map((item, idx) => (
+                 {items
+                   .filter((i) => statusFilter === "all" || (i.status || "open") === statusFilter)
+                   .map((item, idx) => (
                    <motion.div 
                      key={item.id}
                      initial={{ opacity: 0, y: 20 }}
@@ -86,7 +109,11 @@ export default function LostPage() {
                           <div className="absolute top-6 left-6">
                             <span className="px-3 py-1 text-[8px] font-bold uppercase tracking-[.3em] border border-blue-500/50 bg-blue-500/10 text-blue-400">LOST</span>
                           </div>
-                          {item.updated_at && (new Date(item.updated_at).getTime() - new Date(item.created_at).getTime() > 60000) && (
+                          {item.status === "resolved" ? (
+                            <div className="absolute top-6 right-6">
+                               <span className="px-3 py-1 bg-emerald-500 text-black text-[8px] font-bold uppercase tracking-[.4em]">RECOVERED</span>
+                            </div>
+                          ) : item.updated_at && (new Date(item.updated_at).getTime() - new Date(item.created_at).getTime() > 60000) && (
                             <div className="absolute top-6 right-6">
                                <span className="px-3 py-1 bg-amber-500 text-black text-[8px] font-bold uppercase tracking-[.5em] animate-pulse">MODIFIED</span>
                             </div>

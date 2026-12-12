@@ -110,6 +110,7 @@ export default function EditItemPage() {
         category: formData.get("category"),
         location_text: formData.get("location"),
         type: formData.get("type"),
+        status: formData.get("status") === "resolved" ? "resolved" : "open",
         contact_email: formData.get("contact_email"),
         contact_phone: formData.get("contact_phone"),
         image_urls: imageUrls,
@@ -194,6 +195,13 @@ export default function EditItemPage() {
                   <div>
                     <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Last Intercept</label>
                     <input name="location" defaultValue={item.location_text} required className="w-full bg-transparent border border-white/10 p-4 font-bold uppercase tracking-tight focus:border-blue-500 outline-none transition-all" />
+                  </div>
+                  <div>
+                    <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Case Status</label>
+                    <select name="status" defaultValue={item.status === "resolved" ? "resolved" : "open"} className="w-full bg-black border border-white/10 p-4 font-bold uppercase tracking-tight outline-none focus:border-blue-500">
+                      <option value="open">Open / Active</option>
+                      <option value="resolved">Recovered / Resolved</option>
+                    </select>
                   </div>
                 </div>
               </div>

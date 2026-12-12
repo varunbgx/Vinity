@@ -171,10 +171,15 @@ export default function Home() {
                     ) : (
                       <span className="mono-label text-[9px] text-white/20 uppercase tracking-[.3em]">No Image</span>
                     )}
-                    <div className="absolute top-4 left-4">
+                    <div className="absolute top-4 left-4 flex items-center gap-2">
                       <span className={`px-2 py-1 text-[7px] font-bold uppercase tracking-widest border ${item.type === 'lost' ? 'border-blue-500/50 bg-blue-500/10 text-blue-400' : 'border-green-500/50 bg-green-500/10 text-green-400'}`}>
                         {item.type}
                       </span>
+                      {item.status === "resolved" && (
+                        <span className="px-2 py-1 text-[7px] font-bold uppercase tracking-widest border border-emerald-500/60 bg-emerald-500 text-black">
+                          Recovered
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="p-8">

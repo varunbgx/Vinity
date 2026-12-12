@@ -34,6 +34,10 @@ export async function PATCH(
 
     if (!actorId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+    if (fields.status !== undefined && fields.status !== "open" && fields.status !== "resolved") {
+      return NextResponse.json({ error: "Invalid status value" }, { status: 400 });
+    }
+
     // 1. Ownership check
     const { data: item } = await supabase.from("items").select("user_id").eq("id", id).single();
     if (!item || (item.user_id !== actorId && !sessionUser?.isAdmin)) {

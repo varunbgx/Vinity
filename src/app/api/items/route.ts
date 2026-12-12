@@ -11,6 +11,7 @@ export async function POST(req: NextRequest) {
 
     const payload = {
       ...itemData,
+      status: itemData.status === "resolved" ? "resolved" : "open",
       user_id: sessionUser?.id ?? itemData.user_id ?? null,
     };
 

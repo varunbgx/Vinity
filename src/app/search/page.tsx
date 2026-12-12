@@ -134,6 +134,11 @@ function SearchContent() {
                             <span className={`text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 border ${item.type === 'lost' ? 'border-blue-500/50 text-blue-400' : 'border-green-500/50 text-green-400'}`}>
                               {item.type}
                             </span>
+                            {item.status === "resolved" && (
+                              <span className="text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 bg-emerald-500 text-black">
+                                Recovered
+                              </span>
+                            )}
                             <span className="mono-label text-[8px] text-white/30 uppercase">{item.category}</span>
                           </div>
                           <h3 className="font-bold uppercase tracking-tight group-hover:text-blue-500 transition-colors">{item.title}</h3>
@@ -176,7 +181,14 @@ function SearchContent() {
                   )}
                 </div>
                   <div className="p-6">
-                    <p className="mono-label text-[8px] text-white/20 mb-3 uppercase tracking-[.3em]">{item.category}</p>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <p className="mono-label text-[8px] text-white/20 uppercase tracking-[.3em]">{item.category}</p>
+                      {item.status === "resolved" && (
+                        <span className="text-[7px] font-bold uppercase tracking-widest px-2 py-0.5 bg-emerald-500 text-black">
+                          Recovered
+                        </span>
+                      )}
+                    </div>
                     <h3 className="text-lg font-bold uppercase tracking-tight mb-2 group-hover:text-blue-400 transition-colors">{item.title}</h3>
                     <div className="flex justify-between items-center border-t border-white/5 pt-4">
                       <p className="text-[9px] text-white/40 font-mono uppercase tracking-widest">{item.location_text}</p>

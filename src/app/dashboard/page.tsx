@@ -82,6 +82,7 @@ export default function DashboardPage() {
     total: items.length,
     lost: items.filter((i) => i.type === "lost").length,
     found: items.filter((i) => i.type === "found").length,
+    resolved: items.filter((i) => i.status === "resolved").length,
   };
 
   // ── Security Breach View ──
@@ -141,7 +142,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-12">
           <div className="border border-white/10 p-6 glass-panel relative group overflow-hidden">
             <div className="absolute top-0 right-0 p-2 text-white/5 text-[8px] font-mono uppercase">System_Total</div>
             <p className="mono-label text-[10px] text-white/40 mb-2 uppercase tracking-widest">Total Records</p>
@@ -156,6 +157,11 @@ export default function DashboardPage() {
             <div className="absolute top-0 right-0 p-2 text-white/5 text-[8px] font-mono uppercase">Asset_Found</div>
             <p className="mono-label text-[10px] text-blue-400/60 mb-2 uppercase tracking-widest">Found Items</p>
             <p className="text-4xl font-bold font-mono tracking-tighter text-blue-400">{stats.found}</p>
+          </div>
+          <div className="border border-white/10 p-6 glass-panel border-l-emerald-500/30 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-2 text-white/5 text-[8px] font-mono uppercase">Case_Resolved</div>
+            <p className="mono-label text-[10px] text-emerald-400/60 mb-2 uppercase tracking-widest">Recovered</p>
+            <p className="text-4xl font-bold font-mono tracking-tighter text-emerald-400">{stats.resolved}</p>
           </div>
         </div>
 
@@ -180,6 +186,7 @@ export default function DashboardPage() {
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">ID</th>
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Designation</th>
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Type</th>
+              <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Status</th>
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Class</th>
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Contact Entry</th>
               <th className="p-4 uppercase text-white/40 font-normal tracking-widest">Filed On</th>
@@ -195,6 +202,11 @@ export default function DashboardPage() {
                   <td className="p-4">
                     <span className={`px-2 py-0.5 border text-[9px] uppercase font-bold tracking-widest ${item.type === "lost" ? "border-orange-500/30 text-orange-400" : "border-blue-500/30 text-blue-400"}`}>
                       {item.type}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <span className={`px-2 py-0.5 border text-[9px] uppercase font-bold tracking-widest ${item.status === "resolved" ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400" : "border-white/15 text-white/50"}`}>
+                      {item.status === "resolved" ? "Recovered" : "Open"}
                     </span>
                   </td>
                   <td className="p-4 whitespace-nowrap uppercase text-white/60">{item.category}</td>
@@ -215,7 +227,7 @@ export default function DashboardPage() {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="p-20 text-center text-white/20 uppercase tracking-[.5em]">No matching entries in regional archive.</td>
+                <td colSpan={8} className="p-20 text-center text-white/20 uppercase tracking-[.5em]">No matching entries in regional archive.</td>
               </tr>
             )}
           </tbody>

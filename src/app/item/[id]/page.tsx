@@ -24,6 +24,7 @@ export default function ItemDetailPage() {
   const [sendingInquiry, setSendingInquiry] = useState(false);
   const [inquiryError, setInquiryError] = useState("");
   const [inquirySent, setInquirySent] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -72,10 +73,36 @@ export default function ItemDetailPage() {
       ((currentUser.id && item.user_id && currentUser.id === item.user_id) ||
         currentUser.isAdmin)
   );
+  const isResolved = item?.status === "resolved";
   const isModified = Boolean(
-    item?.updated_at &&
+    !isResolved &&
+      item?.updated_at &&
       new Date(item.updated_at).getTime() - new Date(item.created_at).getTime() > 60000
   );
+
+  const handleToggleStatus = async () => {
+    if (!item || updatingStatus) return;
+    const nextStatus = isResolved ? "open" : "resolved";
+    setUpdatingStatus(true);
+    try {
+      const res = await fetch(`/api/items/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: nextStatus,
+          userId: currentUser?.id,
+        }),
+      });
+      if (res.ok) {
+        const updated = (await res.json()) as VinityItem;
+        setItem(updated);
+      }
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -113,7 +140,25 @@ export default function ItemDetailPage() {
             animate={{ y: 0 }}
             className="fixed top-20 md:top-24 left-0 right-0 z-40 px-4 md:px-8 pointer-events-none"
           >
-            <div className="max-w-7xl mx-auto flex justify-end gap-2 md:gap-3 pointer-events-auto">
+            <div className="max-w-7xl mx-auto flex flex-wrap justify-end gap-2 md:gap-3 pointer-events-auto">
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={handleToggleStatus}
+                className={`px-4 md:px-6 py-2 text-[9px] md:text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer disabled:opacity-50 ${
+                  isResolved
+                    ? "bg-amber-500/15 border border-amber-500/50 text-amber-400 hover:bg-amber-500 hover:text-black"
+                    : "bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+                }`}
+              >
+                {updatingStatus
+                  ? "Updating..."
+                  : isResolved
+                    ? "Reopen Case"
+                    : item.type === "found"
+                      ? "Mark as Returned"
+                      : "Mark as Recovered"}
+              </button>
               <Link href={`/item/${id}/edit`} className="px-4 md:px-6 py-2 bg-blue-500 text-white text-[9px] md:text-[10px] font-bold uppercase tracking-widest hover:bg-blue-600 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)]">Edit</Link>
               <button
                 onClick={async () => {
@@ -157,7 +202,13 @@ export default function ItemDetailPage() {
               <span className="mono-label text-[10px] text-white/20 uppercase tracking-[0.4em]">No Visual Evidence Attached</span>
             )}
 
-            {isModified && (
+            {isResolved ? (
+              <div className="absolute top-8 left-8 z-10">
+                <div className="bg-emerald-500 text-black px-4 py-2 text-[10px] font-bold uppercase tracking-[.4em] shadow-[0_0_30px_rgba(16,185,129,0.45)]">
+                  [RECOVERED]
+                </div>
+              </div>
+            ) : isModified ? (
               <div className="absolute top-8 left-8 z-10">
                 <motion.div
                   animate={{ scale: [1, 1.05, 1] }}
@@ -167,7 +218,7 @@ export default function ItemDetailPage() {
                   [MODIFIED]
                 </motion.div>
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
@@ -193,10 +244,15 @@ export default function ItemDetailPage() {
           className="space-y-12"
         >
           <div>
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-4 mb-6">
               <span className={`px-4 py-1 text-[9px] font-bold border uppercase tracking-widest ${item.type === "lost" ? "border-blue-500 text-blue-400 bg-blue-500/5" : "border-green-500 text-green-400 bg-green-500/5"}`}>
                 {item.type} Asset
               </span>
+              {isResolved && (
+                <span className="px-4 py-1 text-[9px] font-bold border border-emerald-500 text-emerald-400 bg-emerald-500/10 uppercase tracking-widest">
+                  ✓ Recovered
+                </span>
+              )}
               <span className="mono-label text-[10px] text-white/30 uppercase tracking-widest">{item.category}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter uppercase leading-none mb-4">{item.title}</h1>
@@ -239,17 +295,28 @@ export default function ItemDetailPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setInquiryError("");
-                setInquirySent(false);
-                setInquiryOpen(true);
-              }}
-              className="block w-full py-4 mt-4 bg-white text-black text-center text-[10px] font-bold uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-all cursor-pointer"
-            >
-              Request Verification Protocol
-            </button>
+            {isResolved ? (
+              <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-center space-y-1">
+                <p className="font-mono text-[10px] text-emerald-400 uppercase tracking-widest font-bold">
+                  Case Resolved — Marked as Recovered
+                </p>
+                <p className="font-mono text-[10px] text-white/50">
+                  The owner has confirmed this item has been successfully recovered.
+                </p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setInquiryError("");
+                  setInquirySent(false);
+                  setInquiryOpen(true);
+                }}
+                className="block w-full py-4 mt-4 bg-white text-black text-center text-[10px] font-bold uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-all cursor-pointer"
+              >
+                Request Verification Protocol
+              </button>
+            )}
           </motion.div>
         </motion.div>
       </div>
