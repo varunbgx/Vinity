@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -253,185 +254,189 @@ export default function ItemDetailPage() {
         </motion.div>
       </div>
 
-      {/* Verification / Inquiry Modal */}
-      <AnimatePresence>
-        {inquiryOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setInquiryOpen(false)}
-            className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-[#080808] border border-white/15 p-6 md:p-8 shadow-[0_0_80px_rgba(0,0,0,0.8)] max-h-[90vh] overflow-y-auto"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                  <p className="mono-label text-[9px] text-blue-400 uppercase tracking-[.3em] mb-1">
-                    Verification Protocol
-                  </p>
-                  <h2 className="text-xl font-bold uppercase tracking-tight">
-                    {item.type === "found" ? "Claim / Verify Ownership" : "Report Sighting / Match"}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setInquiryOpen(false)}
-                  className="text-white/40 hover:text-white font-mono text-sm px-2 py-1 cursor-pointer"
-                  aria-label="Close modal"
+      {/* Verification / Inquiry Modal (portaled to body so SmoothWrapper transform/filter never clips or shifts fixed positioning) */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {inquiryOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setInquiryOpen(false)}
+                className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-lg bg-[#080808] border border-white/15 p-6 md:p-8 shadow-[0_0_80px_rgba(0,0,0,0.8)] max-h-[90vh] overflow-y-auto text-white"
                 >
-                  ✕
-                </button>
-              </div>
-
-              {inquirySent ? (
-                <div className="py-10 text-center space-y-4">
-                  <div className="w-12 h-12 mx-auto rounded-full bg-blue-500/20 border border-blue-500 flex items-center justify-center text-blue-400 font-bold">
-                    ✓
-                  </div>
-                  <h3 className="text-lg font-bold uppercase tracking-tight">Request Dispatched</h3>
-                  <p className="font-mono text-xs text-white/50">
-                    Your verification details have been emailed to the reporter. They can reply directly to {senderEmail}.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setInquiryOpen(false)}
-                    className="mt-4 px-6 py-3 bg-white text-black text-[10px] font-bold uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-all cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    setSendingInquiry(true);
-                    setInquiryError("");
-                    try {
-                      const res = await fetch(`/api/items/${id}/inquire`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          senderName,
-                          senderEmail,
-                          senderPhone,
-                          proofDetails,
-                          message: inquiryMessage,
-                        }),
-                      });
-                      const data = (await res.json().catch(() => ({}))) as { error?: string };
-                      if (!res.ok) {
-                        setInquiryError(data.error || "Failed to send request.");
-                      } else {
-                        setInquirySent(true);
-                        setProofDetails("");
-                        setInquiryMessage("");
-                      }
-                    } catch {
-                      setInquiryError("Network error while sending request.");
-                    } finally {
-                      setSendingInquiry(false);
-                    }
-                  }}
-                  className="space-y-4"
-                >
-                  {inquiryError && (
-                    <div className="border border-red-500/40 bg-red-500/10 px-4 py-3 font-mono text-[11px] text-red-400">
-                      {inquiryError}
+                  <div className="flex justify-between items-start mb-6">
+                    <div>
+                      <p className="mono-label text-[9px] text-blue-400 uppercase tracking-[.3em] mb-1">
+                        Verification Protocol
+                      </p>
+                      <h2 className="text-xl font-bold uppercase tracking-tight">
+                        {item.type === "found" ? "Claim / Verify Ownership" : "Report Sighting / Match"}
+                      </h2>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setInquiryOpen(false)}
+                      className="text-white/40 hover:text-white font-mono text-sm px-2 py-1 cursor-pointer"
+                      aria-label="Close modal"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {inquirySent ? (
+                    <div className="py-10 text-center space-y-4">
+                      <div className="w-12 h-12 mx-auto rounded-full bg-blue-500/20 border border-blue-500 flex items-center justify-center text-blue-400 font-bold">
+                        ✓
+                      </div>
+                      <h3 className="text-lg font-bold uppercase tracking-tight">Request Dispatched</h3>
+                      <p className="font-mono text-xs text-white/50">
+                        Your verification details have been emailed to the reporter. They can reply directly to {senderEmail}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setInquiryOpen(false)}
+                        className="mt-4 px-6 py-3 bg-white text-black text-[10px] font-bold uppercase tracking-widest hover:bg-blue-500 hover:text-white transition-all cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setSendingInquiry(true);
+                        setInquiryError("");
+                        try {
+                          const res = await fetch(`/api/items/${id}/inquire`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              senderName,
+                              senderEmail,
+                              senderPhone,
+                              proofDetails,
+                              message: inquiryMessage,
+                            }),
+                          });
+                          const data = (await res.json().catch(() => ({}))) as { error?: string };
+                          if (!res.ok) {
+                            setInquiryError(data.error || "Failed to send request.");
+                          } else {
+                            setInquirySent(true);
+                            setProofDetails("");
+                            setInquiryMessage("");
+                          }
+                        } catch {
+                          setInquiryError("Network error while sending request.");
+                        } finally {
+                          setSendingInquiry(false);
+                        }
+                      }}
+                      className="space-y-4"
+                    >
+                      {inquiryError && (
+                        <div className="border border-red-500/40 bg-red-500/10 px-4 py-3 font-mono text-[11px] text-red-400">
+                          {inquiryError}
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
+                          Your Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={senderName}
+                          onChange={(e) => setSenderName(e.target.value)}
+                          placeholder="Full name"
+                          className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
+                            Your Email
+                          </label>
+                          <input
+                            type="email"
+                            required
+                            value={senderEmail}
+                            onChange={(e) => setSenderEmail(e.target.value)}
+                            placeholder="you@example.com"
+                            className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm font-mono focus:border-blue-500 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
+                            Phone (Optional)
+                          </label>
+                          <input
+                            type="tel"
+                            value={senderPhone}
+                            onChange={(e) => setSenderPhone(e.target.value)}
+                            placeholder="+91 XXXXX XXXXX"
+                            className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm font-mono focus:border-blue-500 outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
+                          Verification / Proof Details
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={proofDetails}
+                          onChange={(e) => setProofDetails(e.target.value)}
+                          placeholder={
+                            item.type === "found"
+                              ? "Unique marks, serial number, wallpaper, or contents to prove ownership..."
+                              : "Where/when you spotted it or identifying details..."
+                          }
+                          className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none resize-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
+                          Message
+                        </label>
+                        <textarea
+                          rows={3}
+                          required
+                          value={inquiryMessage}
+                          onChange={(e) => setInquiryMessage(e.target.value)}
+                          placeholder="Write a message to the reporter..."
+                          className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none resize-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={sendingInquiry}
+                        className="w-full py-4 bg-blue-500 text-white text-[10px] font-bold uppercase tracking-[.3em] hover:bg-blue-600 transition-all disabled:opacity-50 cursor-pointer"
+                      >
+                        {sendingInquiry ? "Dispatching..." : "Send Verification Request"}
+                      </button>
+                    </form>
                   )}
-
-                  <div>
-                    <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={senderName}
-                      onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="Full name"
-                      className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
-                        Your Email
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={senderEmail}
-                        onChange={(e) => setSenderEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm font-mono focus:border-blue-500 outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
-                        Phone (Optional)
-                      </label>
-                      <input
-                        type="tel"
-                        value={senderPhone}
-                        onChange={(e) => setSenderPhone(e.target.value)}
-                        placeholder="+91 XXXXX XXXXX"
-                        className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm font-mono focus:border-blue-500 outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
-                      Verification / Proof Details
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={proofDetails}
-                      onChange={(e) => setProofDetails(e.target.value)}
-                      placeholder={
-                        item.type === "found"
-                          ? "Unique marks, serial number, wallpaper, or contents to prove ownership..."
-                          : "Where/when you spotted it or identifying details..."
-                      }
-                      className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mono-label text-[9px] text-white/40 block mb-1.5 uppercase tracking-widest">
-                      Message
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      value={inquiryMessage}
-                      onChange={(e) => setInquiryMessage(e.target.value)}
-                      placeholder="Write a message to the reporter..."
-                      className="w-full bg-white/[0.03] border border-white/10 p-3 text-sm focus:border-blue-500 outline-none resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={sendingInquiry}
-                    className="w-full py-4 bg-blue-500 text-white text-[10px] font-bold uppercase tracking-[.3em] hover:bg-blue-600 transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {sendingInquiry ? "Dispatching..." : "Send Verification Request"}
-                  </button>
-                </form>
-              )}
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </main>
   );
 }
