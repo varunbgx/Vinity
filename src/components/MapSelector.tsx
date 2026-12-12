@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -103,7 +103,7 @@ function OpenStreetMapSearch({ onPlaceSelect }: { onPlaceSelect: (place: OSMPlac
 }
 
 function LocationMarker({ onLocationSelected, externalCoordinates }: MapSelectorProps) {
-  const [position, setPosition] = useState<L.LatLng | null>(null);
+  const [clickedPos, setClickedPos] = useState<L.LatLng | null>(null);
   const map = useMap();
 
   useEffect(() => {
@@ -111,7 +111,7 @@ function LocationMarker({ onLocationSelected, externalCoordinates }: MapSelector
       const { lat, lng } = externalCoordinates;
       if (!isNaN(lat) && !isNaN(lng)) {
         const newPos = new L.LatLng(lat, lng);
-        setPosition(newPos);
+        queueMicrotask(() => setClickedPos(newPos));
         map.flyTo(newPos, map.getZoom() < 13 ? 14 : map.getZoom(), { animate: true, duration: 1.5 });
       }
     }
@@ -119,7 +119,7 @@ function LocationMarker({ onLocationSelected, externalCoordinates }: MapSelector
 
   useMapEvents({
     click(e) {
-      setPosition(e.latlng);
+      setClickedPos(e.latlng);
       // Let's do a reverse geocode automatically!
       fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}`)
         .then(res => res.json())
@@ -132,16 +132,14 @@ function LocationMarker({ onLocationSelected, externalCoordinates }: MapSelector
     },
   });
 
-  return position === null ? null : <Marker position={position} />;
+  return clickedPos === null ? null : <Marker position={clickedPos} />;
 }
 
-export default function MapSelector({ onLocationSelected, externalCoordinates }: MapSelectorProps) {
-  const [mounted, setMounted] = useState(false);
-  const defaultCenter: [number, number] = [17.3850, 78.4867]; // Hyderabad
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export default function MapSelector({ onLocationSelected, externalCoordinates }: MapSelectorProps) {
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const defaultCenter: [number, number] = [17.3850, 78.4867]; // Hyderabad
 
   if (!mounted) return <div className="h-80 border border-white/20 bg-black flex items-center justify-center mono-label text-white/50">Loading Cartography Module...</div>;
 

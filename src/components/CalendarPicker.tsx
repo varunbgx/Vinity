@@ -29,6 +29,7 @@ interface CalendarPickerProps {
 }
 
 export default function CalendarPicker({ name, required, value, onChange }: CalendarPickerProps) {
+  void required;
   const today = new Date();
   const [open, setOpen] = useState(false);
   const [viewYear, setViewYear] = useState(today.getFullYear());

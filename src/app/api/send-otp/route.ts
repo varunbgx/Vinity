@@ -9,7 +9,7 @@ function generateOTP() {
 
 export async function POST(req: NextRequest) {
   const { value: rawValue } = await req.json();
-  const value = rawValue?.toLowerCase();
+  const value = typeof rawValue === "string" ? rawValue.trim().toLowerCase() : "";
 
   if (!value) {
     return NextResponse.json({ error: "Missing email address" }, { status: 400 });
@@ -63,14 +63,16 @@ export async function POST(req: NextRequest) {
           </div>
         `,
       });
-    } catch (mailErr: any) {
+    } catch (mailErr: unknown) {
+      const msg = mailErr instanceof Error ? mailErr.message : "Unknown mail error";
       console.error("[send-otp] Mail Error:", mailErr);
-      return NextResponse.json({ error: `Mail Delivery Failed: ${mailErr.message}` }, { status: 500 });
+      return NextResponse.json({ error: `Mail Delivery Failed: ${msg}` }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Unknown system failure";
     console.error("[send-otp] System Error:", err);
-    return NextResponse.json({ error: `System Failure: ${err.message}` }, { status: 500 });
+    return NextResponse.json({ error: `System Failure: ${msg}` }, { status: 500 });
   }
 }

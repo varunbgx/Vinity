@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import type { VinityItem } from "@/lib/types";
 
 export default function FoundPage() {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<VinityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -69,13 +70,19 @@ export default function FoundPage() {
                      transition={{ duration: 0.6, delay: idx * 0.08, ease: "easeOut" }}
                    >
                      <Link href={`/item/${item.id}`} className="group block glass-panel border border-white/10 hover:border-green-500 transition-all duration-700 hover:shadow-[0_0_80px_rgba(34,197,94,0.15)] overflow-hidden">
-                       <div className="aspect-video bg-black relative overflow-hidden">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img 
-                            src={item.image_urls?.[0] || "/placeholder.jpg"} 
-                            alt="" 
-                            className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-1000" 
-                          />
+                       <div className="aspect-video bg-black relative overflow-hidden flex items-center justify-center">
+                          {item.image_urls?.[0] ? (
+                            <>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img 
+                                src={item.image_urls[0]} 
+                                alt={item.title} 
+                                className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-1000" 
+                              />
+                            </>
+                          ) : (
+                            <span className="mono-label text-[9px] text-white/20 uppercase tracking-[.3em]">No Image</span>
+                          )}
                           <div className="absolute top-6 left-6">
                             <span className="px-3 py-1 text-[8px] font-bold uppercase tracking-[.3em] border border-green-500/50 bg-green-500/10 text-green-400">FOUND</span>
                           </div>

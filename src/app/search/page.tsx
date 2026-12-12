@@ -2,18 +2,18 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import type { VinityItem } from "@/lib/types";
 
 import { Suspense } from "react";
 
 function SearchContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const initialQuery = searchParams.get("q") || "";
   
   const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<VinityItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -113,15 +113,21 @@ function SearchContent() {
               >
                 {results.length > 0 ? (
                   <div className="max-h-[400px] overflow-y-auto">
-                    {results.map((item, idx) => (
+                    {results.map((item) => (
                       <Link 
                         key={item.id} 
                         href={`/item/${item.id}`}
                         className="flex items-center gap-6 p-6 hover:bg-white/5 transition-colors border-b border-white/5 group"
                       >
-                        <div className="w-16 h-16 bg-black border border-white/10 shrink-0 overflow-hidden">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={item.image_urls?.[0]} alt="" className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700" />
+                        <div className="w-16 h-16 bg-black border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
+                          {item.image_urls?.[0] ? (
+                            <>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={item.image_urls[0]} alt={item.title} className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700" />
+                            </>
+                          ) : (
+                            <span className="mono-label text-[7px] text-white/20 uppercase">N/A</span>
+                          )}
                         </div>
                         <div>
                           <div className="flex items-center gap-3 mb-1">
@@ -159,9 +165,15 @@ function SearchContent() {
               transition={{ delay: idx * 0.05 }}
             >
               <Link href={`/item/${item.id}`} className="block border border-white/10 glass-panel hover:border-blue-500/50 transition-all group overflow-hidden">
-                <div className="aspect-video bg-black relative overflow-hidden">
-                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image_urls?.[0]} alt="" className="w-full h-full object-cover opacity-50 group-hover:opacity-100 group-hover:scale-105 transition-all duration-1000" />
+                <div className="aspect-video bg-black relative overflow-hidden flex items-center justify-center">
+                  {item.image_urls?.[0] ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image_urls[0]} alt={item.title} className="w-full h-full object-cover opacity-50 group-hover:opacity-100 group-hover:scale-105 transition-all duration-1000" />
+                    </>
+                  ) : (
+                    <span className="mono-label text-[9px] text-white/20 uppercase tracking-[.3em]">No Image</span>
+                  )}
                 </div>
                   <div className="p-6">
                     <p className="mono-label text-[8px] text-white/20 mb-3 uppercase tracking-[.3em]">{item.category}</p>

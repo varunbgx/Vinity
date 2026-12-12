@@ -4,91 +4,134 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import CalendarPicker from "@/components/CalendarPicker";
+import { readStoredUser, writeStoredUser } from "@/lib/clientAuth";
+import type { VinityUser } from "@/lib/types";
 
 export default function ReportPage() {
-  const [files, setFiles] = useState<{file: File, url: string}[]>([]);
+  const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [currentUser, setCurrentUser] = useState<VinityUser | null>(null);
+  const [dateError, setDateError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   useEffect(() => {
-    const user = localStorage.getItem("vinity_user");
-    if (!user) {
+    let active = true;
+
+    async function ensureAuth() {
+      const local = readStoredUser();
+      if (local?.id) {
+        if (active) setCurrentUser(local);
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const data = (await res.json()) as { user?: VinityUser | null };
+        if (!active) return;
+        if (data.user) {
+          writeStoredUser(data.user);
+          setCurrentUser(data.user);
+          return;
+        }
+      } catch {
+        // Ignore network error and fall through to local/login check
+      }
+
+      if (local) {
+        if (active) setCurrentUser(local);
+        return;
+      }
+
       router.push("/login?redirect=/report");
     }
+
+    ensureAuth();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
-    const fileObjs = selected.map(file => ({
+    const fileObjs = selected.map((file) => ({
       file,
-      url: URL.createObjectURL(file)
+      url: URL.createObjectURL(file),
     }));
-    setFiles(prev => [...prev, ...fileObjs]);
+    setFiles((prev) => [...prev, ...fileObjs]);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    const dropped = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
-    const fileObjs = dropped.map(file => ({
+    const dropped = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
+    const fileObjs = dropped.map((file) => ({
       file,
-      url: URL.createObjectURL(file)
+      url: URL.createObjectURL(file),
     }));
-    setFiles(prev => [...prev, ...fileObjs]);
+    setFiles((prev) => [...prev, ...fileObjs]);
   };
 
   const handlePaste = (e: React.ClipboardEvent) => {
     const items = Array.from(e.clipboardData.items);
-    const images = items.filter(item => item.type.startsWith("image/"));
-    const fileObjs = images.map(item => {
+    const images = items.filter((item) => item.type.startsWith("image/"));
+    const fileObjs = images.map((item) => {
       const file = item.getAsFile()!;
       return { file, url: URL.createObjectURL(file) };
     });
-    if (fileObjs.length > 0) setFiles(prev => [...prev, ...fileObjs]);
+    if (fileObjs.length > 0) setFiles((prev) => [...prev, ...fileObjs]);
   };
 
   const removeFile = (url: string) => {
-    setFiles(prev => prev.filter(f => f.url !== url));
+    setFiles((prev) => prev.filter((f) => f.url !== url));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
-    
-    const storedUser = JSON.parse(localStorage.getItem("vinity_user") || '{}');
+    setDateError(false);
+
     const formData = new FormData(e.currentTarget);
-    
+    const rawDate = (formData.get("date") as string) || "";
+    const parsedDate = rawDate ? new Date(rawDate) : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime())) {
+      setDateError(true);
+      return;
+    }
+
+    setLoading(true);
+    const storedUser = currentUser || readStoredUser();
+
     try {
       const imageUrls: string[] = [];
       for (const f of files) {
-        const fileExt = f.file.name.split('.').pop();
+        const fileExt = f.file.name.split(".").pop();
         const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
         const filePath = `reports/${fileName}`;
 
         const { error: uploadError } = await supabase.storage
-          .from('item_images')
+          .from("item_images")
           .upload(filePath, f.file);
 
         if (uploadError) throw uploadError;
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('item_images')
-          .getPublicUrl(filePath);
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("item_images").getPublicUrl(filePath);
 
         imageUrls.push(publicUrl);
       }
 
+      const actionType = formData.get("action_type") === "found" ? "found" : "lost";
       const itemData = {
         title: formData.get("item_name"),
         description: formData.get("description"),
         category: formData.get("category"),
         location_text: formData.get("location"),
-        date_occurred: new Date(formData.get("date") as string).toISOString(),
-        type: formData.get("action_type"),
+        date_occurred: parsedDate.toISOString(),
+        type: actionType,
         contact_email: formData.get("contact_email"),
         contact_phone: formData.get("contact_phone"),
-        user_id: storedUser.id,
-        image_urls: imageUrls
+        user_id: storedUser?.id || null,
+        image_urls: imageUrls,
       };
 
       const res = await fetch("/api/items", {
@@ -98,8 +141,8 @@ export default function ReportPage() {
       });
 
       if (!res.ok) throw new Error("Failed to submit");
-      
-      router.push("/lost");
+
+      router.push(actionType === "found" ? "/found" : "/lost");
     } catch (err) {
       console.error(err);
       alert("Error submitting report. Please try again.");
@@ -152,7 +195,10 @@ export default function ReportPage() {
           </div>
           <div>
             <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Date</label>
-            <CalendarPicker name="date" required />
+            <CalendarPicker name="date" required onChange={() => setDateError(false)} />
+            {dateError && (
+              <p className="mt-2 font-mono text-[10px] text-red-400 uppercase tracking-wider">Please select a date.</p>
+            )}
           </div>
         </div>
 
@@ -164,7 +210,7 @@ export default function ReportPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Contact Email</label>
-            <input name="contact_email" type="email" required placeholder="your@email.com" className="w-full bg-transparent border border-white/10 p-4 text-sm font-mono focus:border-blue-500 outline-none transition-all" />
+            <input name="contact_email" type="email" required defaultValue={currentUser?.email || ""} placeholder="your@email.com" className="w-full bg-transparent border border-white/10 p-4 text-sm font-mono focus:border-blue-500 outline-none transition-all" />
           </div>
           <div>
             <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Contact Phone</label>
@@ -175,7 +221,7 @@ export default function ReportPage() {
         {/* Photo Upload Section */}
         <div>
           <label className="mono-label text-[10px] text-white/40 block mb-2 uppercase tracking-widest">Photos</label>
-          <div 
+          <div
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
             className="border border-dashed border-white/20 p-8 text-center cursor-pointer hover:border-blue-500 transition-colors mb-4"
@@ -184,7 +230,7 @@ export default function ReportPage() {
             <p className="text-white/30 text-sm">Click, Drag & Drop, or Paste (Ctrl+V) images here</p>
           </div>
           <input type="file" multiple accept="image/*" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
-          
+
           {files.length > 0 && (
             <div className="flex gap-4 overflow-x-auto pb-4 mt-4">
               {files.map((f, idx) => (
@@ -198,8 +244,8 @@ export default function ReportPage() {
           )}
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           disabled={loading}
           className="w-full py-4 bg-white text-black font-bold uppercase text-xs tracking-[.3em] hover:bg-blue-500 hover:text-white transition-all disabled:opacity-50"
         >

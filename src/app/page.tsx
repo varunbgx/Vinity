@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import type { VinityItem } from "@/lib/types";
 
 export default function Home() {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<VinityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const { scrollYProgress } = useScroll();
@@ -159,12 +160,17 @@ export default function Home() {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
                 <Link href={`/item/${item.id}`} className="group block glass-panel border border-white/10 hover:border-blue-500/50 transition-all duration-500 hover:shadow-[0_0_40px_rgba(59,130,246,0.1)] overflow-hidden">
-                  <div className="aspect-video bg-black relative overflow-hidden">
-                    <img 
-                      src={item.image_urls?.[0] || "/placeholder.jpg"} 
-                      alt="" 
-                      className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" 
-                    />
+                  <div className="aspect-video bg-black relative overflow-hidden flex items-center justify-center">
+                    {item.image_urls?.[0] ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img 
+                        src={item.image_urls[0]} 
+                        alt={item.title} 
+                        className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" 
+                      />
+                    ) : (
+                      <span className="mono-label text-[9px] text-white/20 uppercase tracking-[.3em]">No Image</span>
+                    )}
                     <div className="absolute top-4 left-4">
                       <span className={`px-2 py-1 text-[7px] font-bold uppercase tracking-widest border ${item.type === 'lost' ? 'border-blue-500/50 bg-blue-500/10 text-blue-400' : 'border-green-500/50 bg-green-500/10 text-green-400'}`}>
                         {item.type}
